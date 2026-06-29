@@ -20,7 +20,7 @@ extern void DFRSystemModalShowsCloseBoxWhenFrontMost(BOOL);
 
 @interface NSTouchBar (Private)
 
-+ (void)presentSystemModalFunctionBar:(NSTouchBar *__nonnull)touchBar placement:(long long)placement systemTrayItemIdentifier:(NSString *__nonnull)identifier;
-+ (void)dismissSystemModalFunctionBar:(NSTouchBar *__nonnull)touchBar;
++ (void)presentSystemModalTouchBar:(NSTouchBar *__nonnull)touchBar placement:(long long)placement systemTrayItemIdentifier:(NSString *__nonnull)identifier;
++ (void)dismissSystemModalTouchBar:(NSTouchBar *__nonnull)touchBar;
 
 @end

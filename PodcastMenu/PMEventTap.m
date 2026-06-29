@@ -92,10 +92,21 @@ CGEventRef eventTapCallback(CGEventTapProxy proxy, CGEventType type, CGEventRef 
         CGEventMask mask = CGEventMaskBit(NSSystemDefined);
         
         self.eventPort = CGEventTapCreate(kCGHIDEventTap, kCGHeadInsertEventTap, 0, mask, eventTapCallback, (__bridge void *)self);
+
+        // On modern macOS, CGEventTapCreate returns NULL unless the app has been
+        // granted Accessibility / Input Monitoring permission. Bail out gracefully
+        // instead of crashing on a NULL port; media keys simply won't be captured
+        // until the user grants permission and relaunches.
+        if (self.eventPort == NULL) {
+            NSLog(@"[PMEventTap] Could not create event tap. Media-key support needs Input Monitoring permission (System Settings ▸ Privacy & Security ▸ Input Monitoring).");
+            return;
+        }
+
         CFRunLoopSourceRef runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, self.eventPort, 0);
         CFRunLoopAddSource(CFRunLoopGetCurrent(), runLoopSource, kCFRunLoopCommonModes);
         CGEventTapEnable(self.eventPort, true);
         CFRunLoopRun();
+        if (runLoopSource) CFRelease(runLoopSource);
     });
 }
 

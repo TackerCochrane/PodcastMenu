@@ -16,3 +16,17 @@ profile
 DerivedData
 .idea/
 Carthage
+
+# Local build output (this project builds into ./build via -derivedDataPath)
+build/
+*.profraw
+
+# Keep the Swift Package Manager resolved versions under version control
+# (overrides the broad *.xcworkspace rule above)
+!PodcastMenu.xcodeproj/project.xcworkspace
+PodcastMenu.xcodeproj/project.xcworkspace/*
+!PodcastMenu.xcodeproj/project.xcworkspace/xcshareddata
+PodcastMenu.xcodeproj/project.xcworkspace/xcshareddata/*
+!PodcastMenu.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+PodcastMenu.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/*
+!PodcastMenu.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved

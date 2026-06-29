@@ -25,7 +25,11 @@ NOTE: This app is free and open source but its license prohibits anyone from dis
 
 ## Compatibility
 
-PodcastMenu is only available for OS X 10.11 or later.
+PodcastMenu runs natively on both Apple Silicon and Intel Macs (universal binary) and requires macOS 11 (Big Sur) or later.
+
+## Building
+
+Dependencies are managed with Swift Package Manager and resolve automatically when you open the project in Xcode — just open `PodcastMenu.xcodeproj` and build. (Earlier versions used Carthage; that is no longer required.)
 
 # Get Overcast
 

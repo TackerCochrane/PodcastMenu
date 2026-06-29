@@ -9,13 +9,11 @@
 import Cocoa
 
 import Sparkle
-import Fabric
-import Crashlytics
 
 @NSApplicationMain
 class AppDelegate: NSObject, NSApplicationDelegate {
 
-    fileprivate var updater = SUUpdater()
+    let updaterController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
     
     fileprivate var statusItem: NSStatusItem!
     fileprivate lazy var popoverController = StatusPopoverController()
@@ -28,14 +26,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     func applicationDidFinishLaunching(_ aNotification: Notification) {
-        Fabric.with([Crashlytics.self])
-        
-        statusItem = NSStatusBar.system().statusItem(withLength: NSVariableStatusItemLength)
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.image = NSImage(named: "podcast")!
         statusItem.target = self
         statusItem.action = #selector(statusItemAction(_:))
         statusItem.highlightMode = true
-        
+        statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+
         vuController = VUController(statusItem: statusItem)
         popoverController.webAppController.loudnessDelegate = vuController
         
@@ -45,9 +42,24 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     @objc fileprivate func statusItemAction(_ sender: NSStatusBarButton) {
-        popoverController.showPopoverFromStatusItemButton(sender)
+        // Right-click (or control-click) shows a small context menu; left-click opens the player popover.
+        if let event = NSApp.currentEvent,
+           event.type == .rightMouseUp || event.modifierFlags.contains(.control) {
+            let location = NSPoint(x: 0, y: sender.bounds.height + 5)
+            statusMenu.popUp(positioning: nil, at: location, in: sender)
+        } else {
+            popoverController.showPopoverFromStatusItemButton(sender)
+        }
     }
-    
+
+    fileprivate lazy var statusMenu: NSMenu = {
+        let menu = NSMenu()
+        let quitItem = NSMenuItem(title: "Quit PodcastMenu", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        quitItem.target = NSApp
+        menu.addItem(quitItem)
+        return menu
+    }()
+
     fileprivate func registerURLHandler() {
         NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(handleURLEvent(_:replyEvent:)), forEventClass: UInt32(kInternetEventClass), andEventID: UInt32(kAEGetURL))
     }
